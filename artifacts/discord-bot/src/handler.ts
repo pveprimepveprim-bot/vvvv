@@ -13,6 +13,7 @@ import { cmdUserInfo, cmdServerInfo } from './commands/info.js';
 import { cmdRole } from './commands/role.js';
 import { cmdVerifySetup } from './commands/verifysetup.js';
 import { cmdRare } from './commands/rare.js';
+import { cmdServerList } from './commands/serverlist.js';
 
 function isAdmin(message: Message): boolean {
   const member = message.member;
@@ -115,6 +116,11 @@ export async function handleCommand(
     case 'rare':
       if (!isAdmin(message)) return deny(message);
       return cmdRare(message);
+
+    case 'serverlist':
+    case 'servers':
+      if (!isAdmin(message)) return deny(message);
+      return cmdServerList(message);
 
     case 'help':
       if (!isAdmin(message)) return deny(message);

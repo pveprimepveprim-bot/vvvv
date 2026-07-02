@@ -32,6 +32,7 @@ export async function cmdHelp(message: Message): Promise<void> {
     '+lookup <year>               List members whose accounts were made in that year',
     '+lookupnitro                 List members with Nitro indicators',
     '+rare                        List members with rare usernames (word, 3-4 letters/chars)',
+    '+serverlist                  List all servers the bot is in, with basic info',
     '',
     'MESSAGING',
     '---------',

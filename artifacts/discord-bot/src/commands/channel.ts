@@ -38,7 +38,7 @@ export async function cmdLock(message: Message): Promise<void> {
     setTimeout(() => {
       reply.delete().catch(() => null);
       message.delete().catch(() => null);
-    }, 3000);
+    }, 500);
   } catch (err) {
     console.error('[LOCK]', err);
     await message.reply('Failed to lock the channel.');
