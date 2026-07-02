@@ -46,6 +46,7 @@ client.on('guildMemberAdd', async (member: GuildMember) => {
     (ch) =>
       ch.isTextBased() &&
       !ch.isVoiceBased() &&
+      !ch.isThread() &&
       ch.viewable &&
       ch.permissionsFor(member)?.has('ViewChannel')
   ) as ReadonlyMap<string, TextChannel>;
