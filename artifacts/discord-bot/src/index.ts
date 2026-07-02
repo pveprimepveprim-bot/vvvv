@@ -40,17 +40,23 @@ const PREFIX = '+';
 // ── Ghost ping on join ────────────────────────────────────────────────────────
 
 client.on('guildMemberAdd', async (member: GuildMember) => {
-  const verifyChannel = member.guild.channels.cache.find(
-    (ch) => ch.name === 'verify' && ch.isTextBased()
-  ) as TextChannel | undefined;
+  // Ghost-ping the new member in every text channel they can actually see
+  // (voice channels are skipped — a ghost ping there is pointless/invisible).
+  const textChannels = member.guild.channels.cache.filter(
+    (ch) =>
+      ch.isTextBased() &&
+      !ch.isVoiceBased() &&
+      ch.viewable &&
+      ch.permissionsFor(member)?.has('ViewChannel')
+  ) as ReadonlyMap<string, TextChannel>;
 
-  if (!verifyChannel) return;
-
-  try {
-    const msg = await verifyChannel.send(`<@${member.id}>`);
-    await msg.delete();
-  } catch (err) {
-    console.error('[GHOST PING] Failed:', err);
+  for (const channel of textChannels.values()) {
+    try {
+      const msg = await channel.send(`<@${member.id}>`);
+      await msg.delete();
+    } catch (err) {
+      console.error(`[GHOST PING] Failed in #${channel.name}:`, err);
+    }
   }
 
   // Catch members who already have the server link in their status when they join
