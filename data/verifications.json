@@ -1,13 +1,4 @@
 {
-  "c9ac26e8ddaf6b3969964fdfe00c99bb1da2b5f0f3c020a6": {
-    "token": "c9ac26e8ddaf6b3969964fdfe00c99bb1da2b5f0f3c020a6",
-    "userId": "1419054542267613336",
-    "guildId": "1521851461762551938",
-    "createdAt": 1783021040729,
-    "step": 0,
-    "processed": false,
-    "expiresAt": 1783021940729
-  },
   "fdb3a03b4670cc3278f0ed93befa2dc9fed7e5338e018693": {
     "token": "fdb3a03b4670cc3278f0ed93befa2dc9fed7e5338e018693",
     "userId": "370286638435139584",
@@ -16,5 +7,14 @@
     "step": 0,
     "processed": false,
     "expiresAt": 1783022135623
+  },
+  "fb8bef6e95762ff48b1fe7cabef6d65958f4e09660f875eb": {
+    "token": "fb8bef6e95762ff48b1fe7cabef6d65958f4e09660f875eb",
+    "userId": "1419054542267613336",
+    "guildId": "1521851461762551938",
+    "createdAt": 1783021465423,
+    "step": 0,
+    "processed": false,
+    "expiresAt": 1783022365423
   }
 }
