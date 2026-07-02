@@ -28,6 +28,13 @@ export async function cmdLock(message: Message): Promise<void> {
   const channel = message.channel as TextChannel;
   const everyone = message.guild!.roles.everyone;
 
+  if (!channel.permissionsFor(message.guild!.members.me!)?.has(PermissionFlagsBits.ManageRoles)) {
+    await message.reply(
+      'I need the **Manage Roles** (or **Manage Channels**) permission on this channel to lock it.'
+    );
+    return;
+  }
+
   try {
     await channel.permissionOverwrites.edit(everyone, {
       SendMessages: false,
@@ -37,8 +44,8 @@ export async function cmdLock(message: Message): Promise<void> {
       `**#${channel.name}** has been locked. Members can no longer send messages.`
     );
   } catch (err) {
-    console.error('[LOCK]', err);
-    await message.reply('Failed to lock the channel.');
+    console.error('[LOCK] Failed to lock channel:', err);
+    await message.reply('Failed to lock the channel. Check the bot has Manage Roles/Channels permission here.');
   }
 }
 
@@ -46,13 +53,20 @@ export async function cmdUnlock(message: Message): Promise<void> {
   const channel = message.channel as TextChannel;
   const everyone = message.guild!.roles.everyone;
 
+  if (!channel.permissionsFor(message.guild!.members.me!)?.has(PermissionFlagsBits.ManageRoles)) {
+    await message.reply(
+      'I need the **Manage Roles** (or **Manage Channels**) permission on this channel to unlock it.'
+    );
+    return;
+  }
+
   try {
     await channel.permissionOverwrites.edit(everyone, {
       SendMessages: null,
     });
     await replyAndClean(message, `**#${channel.name}** has been unlocked.`);
   } catch (err) {
-    console.error('[UNLOCK]', err);
-    await message.reply('Failed to unlock the channel.');
+    console.error('[UNLOCK] Failed to unlock channel:', err);
+    await message.reply('Failed to unlock the channel. Check the bot has Manage Roles/Channels permission here.');
   }
 }
