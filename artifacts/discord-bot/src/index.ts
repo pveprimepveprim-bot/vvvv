@@ -7,6 +7,7 @@ import {
   TextChannel,
   ButtonInteraction,
   Interaction,
+  Presence,
 } from 'discord.js';
 import { handleCommand } from './handler.js';
 import {
@@ -15,6 +16,7 @@ import {
   markProcessed,
   cleanup,
 } from './verify-store.js';
+import { checkAndAssignSoutien } from './soutien-role.js';
 
 const client = new Client({
   intents: [
@@ -23,6 +25,11 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.DirectMessages,
+    // Required to read custom-status/activity text (the only bio-like text
+    // exposed to bots — Discord does not expose the "About Me" field via the
+    // bot API). Must also be enabled in the Developer Portal under
+    // Bot > Privileged Gateway Intents > Presence Intent.
+    GatewayIntentBits.GuildPresences,
   ],
   partials: [Partials.Channel, Partials.Message, Partials.GuildMember],
 });
@@ -44,6 +51,22 @@ client.on('guildMemberAdd', async (member: GuildMember) => {
   } catch (err) {
     console.error('[GHOST PING] Failed:', err);
   }
+
+  // Catch members who already have the server link in their status when they join
+  checkAndAssignSoutien(member, member.presence).catch((err) =>
+    console.error('[SOUTIEN] Failed on join check:', err)
+  );
+});
+
+// ── "soutien" role — auto-awarded when a member advertises the server link ────
+// Fires whenever a member's presence changes (status, activity, custom status).
+
+client.on('presenceUpdate', async (_oldPresence: Presence | null, newPresence: Presence) => {
+  const member = newPresence.member;
+  if (!member) return;
+  await checkAndAssignSoutien(member, newPresence).catch((err) =>
+    console.error('[SOUTIEN] Failed on presence update:', err)
+  );
 });
 
 // ── Button interactions ───────────────────────────────────────────────────────
@@ -136,6 +159,19 @@ async function pollVerifications(): Promise<void> {
 
 // ── Startup ───────────────────────────────────────────────────────────────────
 
+async function sweepSoutienRole(): Promise<void> {
+  for (const guild of client.guilds.cache.values()) {
+    try {
+      const members = await guild.members.fetch();
+      for (const member of members.values()) {
+        await checkAndAssignSoutien(member, member.presence);
+      }
+    } catch (err) {
+      console.error(`[SOUTIEN] Sweep failed for ${guild.name}:`, err);
+    }
+  }
+}
+
 client.once('ready', () => {
   console.log(`[BOT] Online — logged in as ${client.user?.tag}`);
   console.log(`[BOT] Serving ${client.guilds.cache.size} guild(s)`);
@@ -145,6 +181,11 @@ client.once('ready', () => {
 
   // Clean up stale tokens hourly
   setInterval(() => cleanup(), 60 * 60 * 1000);
+
+  // Catch members whose bio/status link went unnoticed (e.g. set before the
+  // bot started, or presence events missed) — sweep every 10 minutes.
+  setInterval(() => sweepSoutienRole().catch(console.error), 10 * 60 * 1000);
+  sweepSoutienRole().catch(console.error);
 });
 
 client.on('error', (err) => {
