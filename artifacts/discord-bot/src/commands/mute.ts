@@ -1,4 +1,5 @@
 import { Message } from 'discord.js';
+import { replyAndClean } from '../utils.js';
 
 // Parses duration strings like "10m", "2h", "1d", "30s"
 function parseDuration(raw: string): number | null {
@@ -50,7 +51,7 @@ export async function cmdMute(message: Message, args: string[]): Promise<void> {
 
   try {
     await target.timeout(ms, `${message.author.tag}: ${reason}`);
-    await message.reply(`**${target.user.tag}** has been timed out for **${durationRaw}**.\nReason: ${reason}`);
+    await replyAndClean(message, `**${target.user.tag}** has been timed out for **${durationRaw}**.\nReason: ${reason}`);
   } catch (err) {
     console.error('[MUTE]', err);
     await message.reply('Failed to timeout that member. Ensure the bot has the Moderate Members permission.');
@@ -71,7 +72,7 @@ export async function cmdUnmute(message: Message): Promise<void> {
 
   try {
     await target.timeout(null);
-    await message.reply(`**${target.user.tag}**'s timeout has been removed.`);
+    await replyAndClean(message, `**${target.user.tag}**'s timeout has been removed.`);
   } catch (err) {
     console.error('[UNMUTE]', err);
     await message.reply('Failed to remove timeout.');

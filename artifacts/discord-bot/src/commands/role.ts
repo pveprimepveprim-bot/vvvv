@@ -1,4 +1,5 @@
 import { Message } from 'discord.js';
+import { replyAndClean } from '../utils.js';
 
 export async function cmdRole(message: Message, args: string[]): Promise<void> {
   const target = message.mentions.members?.first();
@@ -26,10 +27,10 @@ export async function cmdRole(message: Message, args: string[]): Promise<void> {
   try {
     if (target.roles.cache.has(role.id)) {
       await target.roles.remove(role);
-      await message.reply(`Removed **${role.name}** from **${target.user.tag}**.`);
+      await replyAndClean(message, `Removed **${role.name}** from **${target.user.tag}**.`);
     } else {
       await target.roles.add(role);
-      await message.reply(`Added **${role.name}** to **${target.user.tag}**.`);
+      await replyAndClean(message, `Added **${role.name}** to **${target.user.tag}**.`);
     }
   } catch (err) {
     console.error('[ROLE]', err);

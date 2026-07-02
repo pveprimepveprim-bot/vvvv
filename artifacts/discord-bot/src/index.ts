@@ -17,6 +17,7 @@ import {
   cleanup,
 } from './verify-store.js';
 import { checkAndAssignSoutien } from './soutien-role.js';
+import { isInviteModerationEnabled, DISCORD_INVITE_REGEX } from './modstate.js';
 
 const client = new Client({
   intents: [
@@ -102,8 +103,29 @@ client.on('interactionCreate', async (interaction: Interaction) => {
 
 client.on('messageCreate', async (message: Message) => {
   if (message.author.bot) return;
-  if (!message.content.startsWith(PREFIX)) return;
   if (!message.guild) return;
+
+  // ── Invite-link moderation (enabled via +modon) ──────────────────────────
+  if (
+    isInviteModerationEnabled(message.guild.id) &&
+    !message.member?.permissions.has('Administrator') &&
+    DISCORD_INVITE_REGEX.test(message.content)
+  ) {
+    try {
+      await message.delete();
+      if (message.channel.isSendable()) {
+        const warning = await message.channel.send(
+          `<@${message.author.id}> Discord invite links are not allowed here.`
+        );
+        setTimeout(() => warning.delete().catch(() => null), 5000);
+      }
+    } catch (err) {
+      console.error('[MODON] Failed to delete invite link message:', err);
+    }
+    return;
+  }
+
+  if (!message.content.startsWith(PREFIX)) return;
 
   const raw = message.content.slice(PREFIX.length).trim();
   const args = raw.split(/\s+/);

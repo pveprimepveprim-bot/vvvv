@@ -1,5 +1,6 @@
 import { Message, TextChannel } from 'discord.js';
 import { addWarning, getWarnings, clearWarnings } from '../warnings.js';
+import { replyAndClean } from '../utils.js';
 
 export async function cmdWarn(message: Message, args: string[]): Promise<void> {
   const target = message.mentions.members?.first();
@@ -22,7 +23,8 @@ export async function cmdWarn(message: Message, args: string[]): Promise<void> {
     `You have received a warning in **${message.guild!.name}**.\nReason: ${reason}\nTotal warnings: ${total}`
   ).catch(() => null);
 
-  await message.reply(
+  await replyAndClean(
+    message,
     `**${target.user.tag}** has been warned (warning #${total}).\nReason: ${reason}\nWarned at: ${new Date(entry.timestamp).toUTCString()}`
   );
 }
@@ -74,5 +76,5 @@ export async function cmdClearWarnings(message: Message): Promise<void> {
   }
 
   clearWarnings(message.guild!.id, target.id);
-  await message.reply(`Cleared **${count}** warning(s) for **${target.user.tag}**.`);
+  await replyAndClean(message, `Cleared **${count}** warning(s) for **${target.user.tag}**.`);
 }

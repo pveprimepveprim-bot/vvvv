@@ -1,4 +1,5 @@
 import { Message, TextChannel, PermissionFlagsBits, PermissionOverwrites } from 'discord.js';
+import { replyAndClean } from '../utils.js';
 
 export async function cmdSlowmode(message: Message, args: string[]): Promise<void> {
   const seconds = parseInt(args[0], 10);
@@ -31,14 +32,10 @@ export async function cmdLock(message: Message): Promise<void> {
     await channel.permissionOverwrites.edit(everyone, {
       SendMessages: false,
     });
-    const reply = await message.reply(
+    await replyAndClean(
+      message,
       `**#${channel.name}** has been locked. Members can no longer send messages.`
     );
-
-    setTimeout(() => {
-      reply.delete().catch(() => null);
-      message.delete().catch(() => null);
-    }, 500);
   } catch (err) {
     console.error('[LOCK]', err);
     await message.reply('Failed to lock the channel.');
@@ -53,7 +50,7 @@ export async function cmdUnlock(message: Message): Promise<void> {
     await channel.permissionOverwrites.edit(everyone, {
       SendMessages: null,
     });
-    await message.reply(`**#${channel.name}** has been unlocked.`);
+    await replyAndClean(message, `**#${channel.name}** has been unlocked.`);
   } catch (err) {
     console.error('[UNLOCK]', err);
     await message.reply('Failed to unlock the channel.');

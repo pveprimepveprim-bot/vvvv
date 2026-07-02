@@ -1,4 +1,5 @@
 import { Message } from 'discord.js';
+import { replyAndClean } from '../utils.js';
 
 export async function cmdKick(message: Message, args: string[]): Promise<void> {
   const target = message.mentions.members?.first();
@@ -22,7 +23,7 @@ export async function cmdKick(message: Message, args: string[]): Promise<void> {
   try {
     await target.send(`You have been kicked from **${message.guild!.name}**.\nReason: ${reason}`).catch(() => null);
     await target.kick(`${message.author.tag}: ${reason}`);
-    await message.reply(`**${target.user.tag}** has been kicked.\nReason: ${reason}`);
+    await replyAndClean(message, `**${target.user.tag}** has been kicked.\nReason: ${reason}`);
   } catch (err) {
     console.error('[KICK]', err);
     await message.reply('Failed to kick that member.');

@@ -1,4 +1,5 @@
 import { Message } from 'discord.js';
+import { replyAndClean } from '../utils.js';
 
 export async function cmdBan(message: Message, args: string[]): Promise<void> {
   const target = message.mentions.members?.first();
@@ -22,7 +23,7 @@ export async function cmdBan(message: Message, args: string[]): Promise<void> {
   try {
     await target.send(`You have been banned from **${message.guild!.name}**.\nReason: ${reason}`).catch(() => null);
     await target.ban({ reason: `${message.author.tag}: ${reason}` });
-    await message.reply(`**${target.user.tag}** has been banned.\nReason: ${reason}`);
+    await replyAndClean(message, `**${target.user.tag}** has been banned.\nReason: ${reason}`);
   } catch (err) {
     console.error('[BAN]', err);
     await message.reply('Failed to ban that member.');

@@ -45,9 +45,19 @@ export async function cmdHelp(message: Message): Promise<void> {
     '                             Members click it, get a one-time link, complete 3 steps online,',
     '                             and are automatically given the "verif" role.',
     '',
+    'ANTI-INVITE MODERATION',
+    '-----------------------',
+    '+modon                       Auto-delete messages containing Discord invite links',
+    '+modoff                      Disable invite-link auto-deletion',
+    '',
+    'ACCESS CONTROL',
+    '---------------',
+    '+whitelist @user / <id>      Grant or revoke bot access for a non-admin (admin-only)',
+    '',
     'AUTO BEHAVIOR',
     '-------------',
     'Ghost ping   New members are ghost-pinged in #verify on join',
+    'Cleanup      Moderation confirmations (ban/kick/mute/warn/role/lock/...) self-delete shortly after',
   ];
 
   await message.reply(`\`\`\`\n${lines.join('\n')}\n\`\`\``);
