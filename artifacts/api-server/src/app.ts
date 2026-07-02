@@ -8,6 +8,10 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 
+// Replit runs the app behind a reverse proxy — trust the first hop so
+// express-rate-limit and req.ip resolve the real client IP correctly.
+app.set("trust proxy", 1);
+
 // ── Security headers ─────────────────────────────────────────────────────────
 app.use(helmet({
   // Allow inline scripts/styles on the verification page
