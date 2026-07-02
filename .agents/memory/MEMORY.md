@@ -1,0 +1,1 @@
+- [Discord bot bio/presence limitation](discord-bot-presence-limits.md) — bots can't read profile "About Me" bio; only custom status/activity via GuildPresences intent works.
