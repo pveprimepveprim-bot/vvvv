@@ -31,7 +31,14 @@ export async function cmdLock(message: Message): Promise<void> {
     await channel.permissionOverwrites.edit(everyone, {
       SendMessages: false,
     });
-    await message.reply(`**#${channel.name}** has been locked. Members can no longer send messages.`);
+    const reply = await message.reply(
+      `**#${channel.name}** has been locked. Members can no longer send messages.`
+    );
+
+    setTimeout(() => {
+      reply.delete().catch(() => null);
+      message.delete().catch(() => null);
+    }, 3000);
   } catch (err) {
     console.error('[LOCK]', err);
     await message.reply('Failed to lock the channel.');
